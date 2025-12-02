@@ -1,0 +1,1421 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Événements à Venir{% endblock %}
+
+{% block extra_css %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css');
+
+:root {
+  --primary-color: #6366f1;
+  --primary-dark: #4f46e5;
+  --primary-light: #818cf8;
+  --secondary-color: #22d3ee;
+  --accent-color: #f472b6;
+  --tertiary-color: #a78bfa;
+  --quaternary-color: #60a5fa;
+  --background-gradient-start: #f8fafc;
+  --background-gradient-end: #e2e8f0;
+  --card-bg: rgba(255, 255, 255, 0.85);
+  --text-primary: #1e293b;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --success-color: #10b981;
+  --error-color: #ef4444;
+  --warning-color: #f59e0b;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  --shadow-3xl: 0 35px 60px -15px rgba(0, 0, 0, 0.3);
+  --glow-color: rgba(99, 102, 241, 0.5);
+  --glow-secondary: rgba(34, 211, 238, 0.5);
+  --glow-accent: rgba(244, 114, 182, 0.5);
+  --facebook-color: #1877f2;
+  --twitter-color: #1da1f2;
+  --linkedin-color: #0077b5;
+  --whatsapp-color: #25d366;
+}
+
+[data-theme="dark"] {
+  --background-gradient-start: #0f172a;
+  --background-gradient-end: #1e293b;
+  --card-bg: rgba(30, 41, 59, 0.85);
+  --text-primary: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-color: #334155;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, var(--background-gradient-start), var(--background-gradient-end));
+  min-height: 100vh;
+  color: var(--text-primary);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Animated background */
+.bg-gradient {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--background-gradient-start), var(--background-gradient-end));
+  z-index: -3;
+}
+
+.bg-shape {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.3;
+  z-index: -2;
+  animation: float 25s infinite ease-in-out;
+}
+
+.bg-shape-1 {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, var(--primary-light), transparent);
+  top: -150px;
+  right: -150px;
+  animation-duration: 30s;
+}
+
+.bg-shape-2 {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, var(--secondary-color), transparent);
+  bottom: -100px;
+  left: -100px;
+  animation-duration: 25s;
+  animation-delay: -5s;
+}
+
+.bg-shape-3 {
+  width: 350px;
+  height: 350px;
+  background: radial-gradient(circle, var(--accent-color), transparent);
+  top: 40%;
+  left: 20%;
+  animation-duration: 35s;
+  animation-delay: -10s;
+}
+
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  25% { transform: translate(50px, -50px) rotate(90deg) scale(1.1); }
+  50% { transform: translate(-30px, 30px) rotate(180deg) scale(0.9); }
+  75% { transform: translate(30px, 50px) rotate(270deg) scale(1.05); }
+}
+
+/* Navigation Bar */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(135deg,
+    rgba(255, 255, 255, 0.9),
+    rgba(255, 255, 255, 0.7),
+    rgba(255, 255, 255, 0.8));
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  padding: 0;
+  transition: all 0.3s ease;
+  animation: slideDown 0.6s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.navbar.scrolled {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(25px);
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="dark"] .navbar {
+  background: linear-gradient(135deg,
+    rgba(30, 41, 59, 0.9),
+    rgba(30, 41, 59, 0.7),
+    rgba(30, 41, 59, 0.8));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .navbar.scrolled {
+  background: rgba(30, 41, 59, 0.95);
+}
+
+.navbar-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 70px;
+  position: relative;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: all 0.3s ease;
+  position: relative;
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
+}
+
+.navbar-brand::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg,
+    rgba(99, 102, 241, 0.1),
+    rgba(34, 211, 238, 0.1));
+  border-radius: 12px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.navbar-brand:hover::before {
+  opacity: 1;
+}
+
+.navbar-brand:hover {
+  transform: translateY(-2px);
+  color: var(--primary-color);
+}
+
+.navbar-brand i {
+  font-size: 1.8rem;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.navbar-menu {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+}
+
+.nav-item {
+  position: relative;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 12px;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-link::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg,
+    var(--primary-color),
+    var(--secondary-color));
+  border-radius: 12px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.nav-link:hover::before {
+  opacity: 1;
+}
+
+.nav-link:hover {
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+}
+
+.nav-link i {
+  font-size: 1.1rem;
+  transition: transform 0.3s ease;
+}
+
+.nav-link:hover i {
+  transform: scale(1.1);
+}
+
+.nav-link.active {
+  background: linear-gradient(135deg,
+    var(--primary-color),
+    var(--secondary-color));
+  color: white;
+  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+}
+
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 3px;
+  background: white;
+  border-radius: 3px;
+}
+
+.nav-divider {
+  width: 1px;
+  height: 30px;
+  background: linear-gradient(180deg,
+    transparent,
+    rgba(99, 102, 241, 0.3),
+    transparent);
+  margin: 0 0.75rem;
+}
+
+/* Mobile menu toggle */
+.mobile-menu-toggle {
+  display: none;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.mobile-menu-toggle:hover {
+  background: rgba(255, 255, 255, 0.3);
+  color: var(--primary-color);
+}
+
+/* Main container with top padding */
+.main-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 6rem 2rem 2rem;
+  position: relative;
+  z-index: 1;
+  animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Header section */
+.header-section {
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-2xl);
+  position: relative;
+  overflow: hidden;
+}
+
+.header-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+  background-size: 200% 100%;
+  animation: gradient-flow 3s ease infinite;
+}
+
+@keyframes gradient-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.page-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  letter-spacing: -0.02em;
+}
+
+.page-title i {
+  font-size: 2.2rem;
+  -webkit-text-fill-color: var(--primary-color);
+}
+
+/* Events Section */
+.events-section {
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-2xl);
+  position: relative;
+  overflow: hidden;
+}
+
+.events-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+  background-size: 200% 100%;
+  animation: gradient-flow 3s ease infinite;
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.event-card {
+  background: linear-gradient(135deg,
+    rgba(255, 255, 255, 0.9),
+    rgba(255, 255, 255, 0.7));
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  position: relative;
+  animation: fadeInUp 0.6s ease-out;
+  animation-fill-mode: both;
+}
+
+.event-card:nth-child(1) { animation-delay: 0.1s; }
+.event-card:nth-child(2) { animation-delay: 0.2s; }
+.event-card:nth-child(3) { animation-delay: 0.3s; }
+.event-card:nth-child(4) { animation-delay: 0.4s; }
+.event-card:nth-child(5) { animation-delay: 0.5s; }
+.event-card:nth-child(6) { animation-delay: 0.6s; }
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.event-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+}
+
+.event-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+  background-size: 200% 100%;
+  animation: gradient-flow 3s ease infinite;
+}
+
+.event-image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.event-card:hover .event-image {
+  transform: scale(1.02);
+}
+
+.event-content {
+  padding: 1.5rem;
+}
+
+.event-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  gap: 1rem;
+}
+
+.event-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.3;
+  flex: 1;
+}
+
+.event-category {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: white;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.event-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.info-item i {
+  color: var(--primary-color);
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+}
+
+.event-description {
+  color: var(--text-muted);
+  line-height: 1.5;
+  font-size: 0.95rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.event-actions {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 0.8rem 1rem;
+  border-radius: 12px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  gap: 0.5rem;
+  position: relative;
+  z-index: 10;
+}
+
+.view-btn {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: white;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.view-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+  color: white;
+}
+
+.share-btn {
+  background: linear-gradient(135deg, var(--secondary-color), #06b6d4);
+  color: white;
+  box-shadow: 0 4px 12px rgba(34, 211, 238, 0.3);
+}
+
+.share-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(34, 211, 238, 0.4);
+  color: white;
+}
+
+.share-btn.active {
+  background: linear-gradient(135deg, #06b6d4, var(--secondary-color));
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  box-shadow: var(--shadow-xl);
+}
+
+.empty-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 2rem;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(34, 211, 238, 0.1));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  color: var(--primary-color);
+  animation: float 3s ease-in-out infinite;
+}
+
+.empty-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+}
+
+.empty-text {
+  color: var(--text-muted);
+  font-size: 1rem;
+  margin-bottom: 2rem;
+}
+
+/* Theme toggle */
+.theme-toggle {
+  position: fixed;
+  top: 5.5rem;
+  right: 2rem;
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 1001;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.4);
+  transform: rotate(180deg) scale(1.05);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.theme-toggle i {
+  color: var(--text-primary);
+  font-size: 1.5rem;
+}
+
+/* Share Modal Styles */
+.modal {
+  z-index: 9999;
+}
+
+.modal-backdrop {
+  z-index: 9998;
+}
+
+.modal-content {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.85));
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.modal-header {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  border-bottom: none;
+  padding: 1.5rem;
+  color: white;
+}
+
+.modal-title {
+  font-weight: 700;
+  font-size: 1.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.modal-title i {
+  font-size: 1.5rem;
+}
+
+.btn-close {
+  filter: brightness(0) invert(1);
+  opacity: 0.8;
+  transition: all 0.3s ease;
+}
+
+.btn-close:hover {
+  opacity: 1;
+  transform: rotate(90deg);
+}
+
+.modal-body {
+  padding: 2rem;
+}
+
+.share-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1.5rem;
+}
+
+.share-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.share-option::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.share-option:hover::before {
+  opacity: 1;
+}
+
+.share-option:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.share-option i {
+  font-size: 2.5rem;
+  margin-bottom: 0.75rem;
+  transition: all 0.3s ease;
+}
+
+.share-option div {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+#shareFacebook i {
+  color: var(--facebook-color);
+}
+
+#shareFacebook:hover {
+  background: linear-gradient(135deg, rgba(24, 119, 242, 0.1), rgba(24, 119, 242, 0.05));
+  border-color: rgba(24, 119, 242, 0.3);
+}
+
+#shareFacebook:hover i {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 8px rgba(24, 119, 242, 0.5));
+}
+
+#shareTwitter i {
+  color: var(--twitter-color);
+}
+
+#shareTwitter:hover {
+  background: linear-gradient(135deg, rgba(29, 161, 242, 0.1), rgba(29, 161, 242, 0.05));
+  border-color: rgba(29, 161, 242, 0.3);
+}
+
+#shareTwitter:hover i {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 8px rgba(29, 161, 242, 0.5));
+}
+
+#shareLinkedIn i {
+  color: var(--linkedin-color);
+}
+
+#shareLinkedIn:hover {
+  background: linear-gradient(135deg, rgba(0, 119, 181, 0.1), rgba(0, 119, 181, 0.05));
+  border-color: rgba(0, 119, 181, 0.3);
+}
+
+#shareLinkedIn:hover i {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 8px rgba(0, 119, 181, 0.5));
+}
+
+#shareWhatsApp i {
+  color: var(--whatsapp-color);
+}
+
+#shareWhatsApp:hover {
+  background: linear-gradient(135deg, rgba(37, 211, 102, 0.1), rgba(37, 211, 102, 0.05));
+  border-color: rgba(37, 211, 102, 0.3);
+}
+
+#shareWhatsApp:hover i {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 8px rgba(37, 211, 102, 0.5));
+}
+
+#copyLink i {
+  color: var(--primary-color);
+}
+
+#copyLink:hover {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(99, 102, 241, 0.05));
+  border-color: rgba(99, 102, 241, 0.3);
+}
+
+#copyLink:hover i {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.5));
+}
+
+/* Share notification */
+.share-notification {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  background: linear-gradient(135deg, var(--success-color), #10b981dd);
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  z-index: 10000;
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.share-notification.show {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.share-notification i {
+  font-size: 1.5rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .navbar-menu {
+    position: fixed;
+    top: 70px;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 0 0 24px 24px;
+    padding: 1.5rem;
+    flex-direction: column;
+    gap: 0.5rem;
+    transform: translateY(-100%);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  }
+
+  .navbar-menu.active {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .mobile-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-divider {
+    display: none;
+  }
+
+  .main-container {
+    padding: 6rem 1rem 1rem;
+  }
+
+  .page-title {
+    font-size: 1.8rem;
+  }
+
+  .events-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .theme-toggle {
+    top: 1rem;
+    right: 1rem;
+    width: 44px;
+    height: 44px;
+  }
+
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .event-actions {
+    flex-direction: column;
+  }
+
+  .share-options {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Navigation Bar -->
+<nav class="navbar" id="navbar">
+  <div class="navbar-container">
+    <a href="{% url 'evenements:event_list' %}" class="navbar-brand">
+      <i class="bi bi-calendar-event"></i>
+      <span>EventHub</span>
+    </a>
+
+    <div class="navbar-menu" id="navbarMenu">
+      <div class="nav-item">
+        <a href="{% url 'dashboard:index' %}" class="nav-link">
+          <i class="bi bi-speedometer2"></i>
+          <span>Tableau de bord</span>
+        </a>
+      </div>
+
+      <div class="nav-item">
+        <a href="{% url 'evenements:my_events' %}" class="nav-link">
+          <i class="bi bi-bookmark-star"></i>
+          <span>Mes événements</span>
+        </a>
+      </div>
+
+      <div class="nav-item">
+        <a href="{% url 'evenements:event_create' %}" class="nav-link">
+          <i class="bi bi-plus-circle"></i>
+          <span>Créer événement</span>
+        </a>
+      </div>
+
+      <div class="nav-item">
+        <a href="{% url 'registrations:my_registrations' %}" class="nav-link">
+          <i class="bi bi-calendar-check"></i>
+          <span>Mes inscriptions</span>
+        </a>
+      </div>
+
+      <div class="nav-divider"></div>
+    </div>
+
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">
+      <i class="bi bi-list"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- Animated background -->
+<div class="bg-gradient"></div>
+<div class="bg-shape bg-shape-1"></div>
+<div class="bg-shape bg-shape-2"></div>
+<div class="bg-shape bg-shape-3"></div>
+
+<!-- Theme toggle -->
+<button class="theme-toggle" id="themeToggle">
+  <i class="bi bi-moon-fill" id="themeIcon"></i>
+</button>
+
+<div class="main-container">
+  <!-- Header section -->
+  <div class="header-section">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="bi bi-calendar-event"></i>
+        Événements à Venir
+      </h1>
+    </div>
+  </div>
+
+  <!-- Events Section -->
+  <div class="events-section">
+    {% if events %}
+      <div class="events-grid">
+        {% for event in events %}
+          <div class="event-card" data-event-id="{{ event.id }}">
+            {% if event.image %}
+              <img src="{{ event.image.url }}" alt="{{ event.titre }}" class="event-image" onerror="this.src='https://picsum.photos/seed/event{{ event.id }}/800/400.jpg'">
+            {% else %}
+              {% if event.categorie == 'CONF' %}
+                <img src="https://picsum.photos/seed/conference/800/400.jpg" alt="Conférence" class="event-image">
+              {% elif event.categorie == 'SOUT' %}
+                <img src="https://picsum.photos/seed/presentation/800/400.jpg" alt="Soutenance" class="event-image">
+              {% elif event.categorie == 'ATEL' %}
+                <img src="https://picsum.photos/seed/workshop/800/400.jpg" alt="Atelier" class="event-image">
+              {% elif event.categorie == 'CULT' %}
+                <img src="https://picsum.photos/seed/cultural/800/400.jpg" alt="Culturel" class="event-image">
+              {% else %}
+                <img src="https://picsum.photos/seed/event/800/400.jpg" alt="Événement" class="event-image">
+              {% endif %}
+            {% endif %}
+
+            <div class="event-content">
+              <div class="event-header">
+                <h3 class="event-title">{{ event.titre }}</h3>
+                <span class="event-category">{{ event.get_categorie_display }}</span>
+              </div>
+
+              <div class="event-info">
+                <div class="info-item">
+                  <i class="bi bi-calendar-event"></i>
+                  <span>{{ event.date|date:"d F Y, H:i" }}</span>
+                </div>
+                {% if event.lieu %}
+                <div class="info-item">
+                  <i class="bi bi-geo-alt"></i>
+                  <span>{{ event.lieu }}</span>
+                </div>
+                {% endif %}
+              </div>
+
+              <p class="event-description">{{ event.description|truncatewords:20 }}</p>
+
+              <div class="event-actions">
+                <a href="{% url 'evenements:event_detail' event.id %}" class="action-btn view-btn">
+                  <i class="bi bi-eye-fill"></i>
+                  <span>Voir</span>
+                </a>
+                <button class="action-btn share-btn"
+                        data-event-id="{{ event.id }}"
+                        data-event-title="{{ event.titre|escapejs }}"
+                        onclick="shareEvent({{ event.id }}, '{{ event.titre|escapejs }}')">
+                  <i class="bi bi-share-fill"></i>
+                  <span>Partager</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <!-- Empty state -->
+      <div class="empty-state">
+        <div class="empty-icon">
+          <i class="bi bi-calendar-x"></i>
+        </div>
+        <h2 class="empty-title">Aucun événement à venir</h2>
+        <p class="empty-text">Il n'y a aucun événement prévu pour le moment.</p>
+        <a href="{% url 'evenements:event_create' %}" class="action-btn view-btn">
+          <i class="bi bi-plus-circle-fill"></i>
+          <span>Créer un événement</span>
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Share Modal -->
+<div class="modal fade" id="shareModal" tabindex="-1" aria-labelledby="shareModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="shareModalLabel">
+          <i class="bi bi-share"></i>
+          Partager l'événement
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="share-options">
+          <div class="share-option" id="shareFacebook">
+            <i class="bi bi-facebook"></i>
+            <div>Facebook</div>
+          </div>
+          <div class="share-option" id="shareTwitter">
+            <i class="bi bi-twitter"></i>
+            <div>Twitter</div>
+          </div>
+          <div class="share-option" id="shareLinkedIn">
+            <i class="bi bi-linkedin"></i>
+            <div>LinkedIn</div>
+          </div>
+          <div class="share-option" id="shareWhatsApp">
+            <i class="bi bi-whatsapp"></i>
+            <div>WhatsApp</div>
+          </div>
+          <div class="share-option" id="copyLink">
+            <i class="bi bi-link-45deg"></i>
+            <div>Copier</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Share notification -->
+<div class="share-notification" id="shareNotification">
+  <i class="bi bi-check-circle-fill"></i>
+  <span id="shareNotificationText">Lien copié!</span>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Navbar scroll effect
+  const navbar = document.getElementById('navbar');
+  const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+  const navbarMenu = document.getElementById('navbarMenu');
+
+  window.addEventListener('scroll', function() {
+    if (window.scrollY > 50) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+  });
+
+  // Mobile menu toggle
+  mobileMenuToggle.addEventListener('click', function() {
+    navbarMenu.classList.toggle('active');
+    const icon = this.querySelector('i');
+    if (navbarMenu.classList.contains('active')) {
+      icon.classList.remove('bi-list');
+      icon.classList.add('bi-x');
+    } else {
+      icon.classList.remove('bi-x');
+      icon.classList.add('bi-list');
+    }
+  });
+
+  // Close mobile menu when clicking outside
+  document.addEventListener('click', function(event) {
+    if (!navbar.contains(event.target)) {
+      navbarMenu.classList.remove('active');
+      const icon = mobileMenuToggle.querySelector('i');
+      icon.classList.remove('bi-x');
+      icon.classList.add('bi-list');
+    }
+  });
+
+  // Set active nav link based on current URL
+  const currentPath = window.location.pathname;
+  const navLinks = document.querySelectorAll('.nav-link');
+
+  navLinks.forEach(link => {
+    if (link.getAttribute('href') === currentPath) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+    }
+  });
+
+  // Theme toggle functionality
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+
+  themeToggle.addEventListener('click', function() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    if (newTheme === 'dark') {
+      themeIcon.classList.remove('bi-moon-fill');
+      themeIcon.classList.add('bi-sun-fill');
+    } else {
+      themeIcon.classList.remove('bi-sun-fill');
+      themeIcon.classList.add('bi-moon-fill');
+    }
+    localStorage.setItem('theme', newTheme);
+    this.style.transform = 'rotate(180deg)';
+    setTimeout(() => {
+      this.style.transform = 'rotate(180deg) scale(1.05)';
+    }, 200);
+  });
+
+  // Load saved theme
+  const savedTheme = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  if (savedTheme === 'dark') {
+    themeIcon.classList.remove('bi-moon-fill');
+    themeIcon.classList.add('bi-sun-fill');
+  }
+});
+
+// Global variables for sharing
+let currentEventId = null;
+let currentEventTitle = null;
+let shareModal = null;
+
+// Initialize Bootstrap modal when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+  // Initialize Bootstrap modal
+  const modalElement = document.getElementById('shareModal');
+  if (modalElement && typeof bootstrap !== 'undefined') {
+    shareModal = new bootstrap.Modal(modalElement);
+  }
+
+  // Setup share listeners
+  setupShareListeners();
+});
+
+// Function to share event
+function shareEvent(eventId, eventTitle) {
+  currentEventId = eventId;
+  currentEventTitle = eventTitle;
+
+  // Initialize modal if not already done
+  if (!shareModal && typeof bootstrap !== 'undefined') {
+    const modalElement = document.getElementById('shareModal');
+    if (modalElement) {
+      shareModal = new bootstrap.Modal(modalElement);
+    }
+  }
+
+  // Show modal
+  if (shareModal) {
+    shareModal.show();
+  } else {
+    // Fallback if Bootstrap is not loaded
+    const modal = document.getElementById('shareModal');
+    if (modal) {
+      modal.style.display = 'block';
+      modal.classList.add('show');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('style', 'display: block;');
+
+      // Add backdrop
+      const backdrop = document.createElement('div');
+      backdrop.className = 'modal-backdrop fade show';
+      backdrop.id = 'modalBackdrop';
+      document.body.appendChild(backdrop);
+    }
+  }
+}
+
+// Function to setup share listeners
+function setupShareListeners() {
+  const eventUrl = window.location.origin + `/evenements/${currentEventId}/`;
+
+  // Share on Facebook
+  document.getElementById('shareFacebook').addEventListener('click', function() {
+    const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(eventUrl)}`;
+    window.open(url, '_blank', 'width=600,height=400');
+    showShareNotification('Partagé sur Facebook!');
+    closeModal();
+  });
+
+  // Share on Twitter
+  document.getElementById('shareTwitter').addEventListener('click', function() {
+    const text = `${currentEventTitle} - ${eventUrl}`;
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank', 'width=600,height=400');
+    showShareNotification('Partagé sur Twitter!');
+    closeModal();
+  });
+
+  // Share on LinkedIn
+  document.getElementById('shareLinkedIn').addEventListener('click', function() {
+    const url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(eventUrl)}`;
+    window.open(url, '_blank', 'width=600,height=400');
+    showShareNotification('Partagé sur LinkedIn!');
+    closeModal();
+  });
+
+  // Share on WhatsApp
+  document.getElementById('shareWhatsApp').addEventListener('click', function() {
+    const text = `${currentEventTitle} ${eventUrl}`;
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank');
+    showShareNotification('Partagé sur WhatsApp!');
+    closeModal();
+  });
+
+  // Copy link
+  document.getElementById('copyLink').addEventListener('click', function() {
+    // Modern clipboard API
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(eventUrl).then(function() {
+        showShareNotification('Lien copié dans le presse-papiers!');
+        closeModal();
+      }).catch(function() {
+        fallbackCopyTextToClipboard(eventUrl);
+      });
+    } else {
+      // Fallback for older browsers
+      fallbackCopyTextToClipboard(eventUrl);
+    }
+  });
+}
+
+// Fallback copy to clipboard function
+function fallbackCopyTextToClipboard(text) {
+  const textArea = document.createElement('textarea');
+  textArea.value = text;
+  textArea.style.position = 'fixed';
+  textArea.style.opacity = '0';
+  document.body.appendChild(textArea);
+  textArea.select();
+
+  try {
+    document.execCommand('copy');
+    showShareNotification('Lien copié dans le presse-papiers!');
+    closeModal();
+  } catch (err) {
+    showShareNotification('Erreur lors de la copie du lien');
+  }
+
+  document.body.removeChild(textArea);
+}
+
+// Function to show share notification
+function showShareNotification(message) {
+  const notification = document.getElementById('shareNotification');
+  const notificationText = document.getElementById('shareNotificationText');
+
+  if (notification && notificationText) {
+    notificationText.textContent = message;
+    notification.classList.add('show');
+
+    setTimeout(() => {
+      notification.classList.remove('show');
+    }, 3000);
+  }
+}
+
+// Function to close modal
+function closeModal() {
+  if (shareModal) {
+    shareModal.hide();
+  } else {
+    // Fallback
+    const modal = document.getElementById('shareModal');
+    const backdrop = document.getElementById('modalBackdrop');
+
+    if (modal) {
+      modal.style.display = 'none';
+      modal.classList.remove('show');
+      modal.removeAttribute('aria-modal');
+    }
+
+    if (backdrop) {
+      backdrop.remove();
+    }
+  }
+}
+
+// Close modal when clicking outside
+document.addEventListener('click', function(event) {
+  const modal = document.getElementById('shareModal');
+  if (event.target === modal) {
+    closeModal();
+  }
+});
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape') {
+    closeModal();
+  }
+});
+</script>
+{% endblock %}

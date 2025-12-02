@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Connexion — Événements Universitaires{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ... votre style CSS reste inchangé ... */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
+.delay-1 { animation-delay: 0.2s; } .delay-2 { animation-delay: 0.4s; } .delay-3 { animation-delay: 0.6s; }
+.input-focus-effect:focus { box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen flex items-center justify-content-center p-4">
+    <div class="w-full max-w-md bg-white rounded-xl shadow-2xl overflow-hidden transition-all duration-300 hover:shadow-xl">
+        <div class="bg-indigo-600 p-6 text-white text-center">
+            <div class="animate-fade-in">
+                <i class="fas fa-user-lock text-4xl mb-3"></i>
+                <h1 class="text-2xl font-bold">EVENEMENT</h1>
+                <p class="opacity-90 mt-1">Accédez à votre espace personnel</p>
+            </div>
+        </div>
+
+        {% if messages %}
+            <div class="p-4">
+                {% for message in messages %}
+                    <div class="text-white p-2 mb-2 rounded {{ message.tags|default:'bg-red-500' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" class="p-8 space-y-6">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="text-red-600 text-sm mb-2">
+                    {% for error in form.non_field_errors %}{{ error }}<br>{% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="animate-fade-in delay-1">
+                <!-- Le label "Email" est déjà correct -->
+                <label for="id_username" class="block text-sm font-medium text-gray-700 mb-1">Adresse e-mail</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-envelope text-gray-400"></i>
+                    </div>
+                    <!-- L'input name="username" est parfait pour notre EmailBackend -->
+                    <input type="email" id="id_username" name="username" required
+                           class="input-focus-effect pl-10 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                           placeholder="votre.email@exemple.com" value="{{ form.username.value|default_if_none:'' }}">
+                </div>
+                {% if form.username.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ form.username.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- ... reste du template inchangé ... -->
+            <div class="animate-fade-in delay-2">
+                <label for="id_password" class="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-lock text-gray-400"></i>
+                    </div>
+                    <input type="password" id="id_password" name="password" required
+                           class="input-focus-effect pl-10 w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                           placeholder="••••••••">
+                    <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                        <i class="fas fa-eye text-gray-400 hover:text-gray-600 cursor-pointer"></i>
+                    </button>
+                </div>
+                {% if form.password.errors %}
+                    <p class="text-red-500 text-xs mt-1">{{ form.password.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="flex items-center justify-between animate-fade-in delay-2">
+                <div class="flex items-center">
+                    <input id="remember" name="remember" type="checkbox" class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                    <label for="remember" class="ml-2 block text-sm text-gray-700">Se souvenir de moi</label>
+                </div>
+                <!-- Ajout du lien "Mot de passe oublié?" -->
+                <div class="text-sm">
+                    <a href="{% url 'utilisateurs:password_reset' %}" class="font-medium text-indigo-600 hover:text-indigo-500 transition">
+                        Mot de passe oublié?
+                    </a>
+                </div>
+            </div>
+
+            <div class="animate-fade-in delay-3">
+                <button type="submit" class="w-full bg-indigo-600 from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white py-2 px-4 rounded-lg font-medium transition-all duration-300 transform hover:scale-[1.02] shadow-md hover:shadow-lg flex items-center justify-center">
+                    <i class="fas fa-sign-in-alt mr-2"></i> Se connecter
+                </button>
+            </div>
+        </form>
+
+        <div class="px-8 pb-6 text-center animate-fade-in delay-3">
+            <p class="text-gray-600 text-sm">Pas encore de compte?
+                <a href="{% url 'utilisateurs:register' %}" class="text-indigo-600 font-medium hover:text-indigo-500 transition">Créer un compte</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const togglePassword = document.getElementById('togglePassword');
+const password = document.getElementById('id_password');
+togglePassword.addEventListener('click', function() {
+    const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+    password.setAttribute('type', type);
+    this.innerHTML = type === 'password'
+        ? '<i class="fas fa-eye text-gray-400 hover:text-gray-600 cursor-pointer"></i>'
+        : '<i class="fas fa-eye-slash text-gray-400 hover:text-gray-600 cursor-pointer"></i>';
+});
+</script>
+{% endblock %}

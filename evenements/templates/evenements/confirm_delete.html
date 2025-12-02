@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Confirmer la suppression — {{ event.titre }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Style général pour la page */
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        min-height: 100vh;
+    }
+
+    /* Conteneur principal pour centrer la carte verticalement et horizontalement */
+    .main-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 200px); /* Ajustez en fonction de la hauteur de votre header/footer */
+        padding: 2rem 1rem;
+    }
+
+    /* Style de la carte de confirmation */
+    .confirmation-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden; /* Assure que les bords arrondis s'appliquent partout */
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        max-width: 600px; /* Largeur maximale pour la lisibilité */
+        width: 100%;
+    }
+
+    .confirmation-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    /* En-tête de la carte avec l'icône d'avertissement */
+    .confirmation-card .card-header {
+        background-color: #dc3545;
+        color: white;
+        text-align: center;
+        padding: 2rem 1rem;
+        border-bottom: none;
+    }
+
+    .confirmation-card .card-header h2 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 1.75rem;
+    }
+
+    .confirmation-card .card-header i {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+        animation: pulse 2s infinite;
+    }
+
+    /* Animation subtile pour l'icône d'avertissement */
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    /* Corps de la carte */
+    .confirmation-card .card-body {
+        padding: 2rem;
+    }
+
+    .confirmation-card .card-body p {
+        font-size: 1.1rem;
+        color: #495057;
+        line-height: 1.6;
+    }
+
+    /* Boîte d'alerte pour le message d'avertissement */
+    .alert-warning-custom {
+        background-color: #fff3cd;
+        border-left: 5px solid #ffc107;
+        color: #856404;
+        padding: 1rem 1.5rem;
+        border-radius: 8px;
+        margin-top: 1.5rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .alert-warning-custom i {
+        font-size: 1.5rem;
+        margin-right: 1rem;
+        color: #ffc107;
+    }
+
+    /* Pied de la carte pour les boutons d'action */
+    .confirmation-card .card-footer {
+        background-color: #f8f9fa;
+        padding: 1.5rem 2rem;
+        border-top: 1px solid #dee2e6;
+        display: flex;
+        justify-content: space-between; /* Espace les boutons */
+        gap: 1rem; /* Espace entre les boutons */
+    }
+
+    /* Style des boutons */
+    .btn-action {
+        padding: 0.75rem 2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 50px; /* Forme de pilule */
+        border: none;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-action i {
+        margin-right: 0.5rem;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        text-decoration: none;
+        color: white;
+    }
+
+    .btn-cancel {
+        background-color: #6c757d;
+        color: white;
+    }
+    .btn-cancel:hover {
+        background-color: #5a6268;
+    }
+
+    .btn-delete {
+        background-color: #dc3545;
+        color: white;
+    }
+    .btn-delete:hover {
+        background-color: #c82333;
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="main-container">
+  <div class="card confirmation-card">
+    <div class="card-header">
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      <h2>Supprimer l'événement</h2>
+    </div>
+    <div class="card-body">
+      <p>Êtes-vous sûr de vouloir supprimer l'événement "<strong>{{ event.titre }}</strong>" ?</p>
+
+      <div class="alert-warning-custom">
+        <i class="bi bi-info-circle-fill"></i>
+        <div>
+            <strong>Attention :</strong> Cette action est irréversible et toutes les inscriptions associées à cet événement seront définitivement perdues.
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <form method="post" action="{% url 'evenements:event_delete' event.id %}" style="display: flex; gap: 1rem; width: 100%;">
+        {% csrf_token %}
+        <a href="{% url 'evenements:event_detail' event.id %}" class="btn-action btn-cancel flex-fill">
+          <i class="bi bi-x-circle"></i> Annuler
+        </a>
+        <button type="submit" class="btn-action btn-delete flex-fill">
+          <i class="bi bi-trash"></i> Supprimer
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

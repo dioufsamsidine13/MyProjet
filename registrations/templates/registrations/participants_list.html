@@ -1,0 +1,1286 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Participants — {{ event.titre }}{% endblock %}
+{% block extra_css %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css');
+:root {
+  --primary-color: #6366f1;
+  --primary-dark: #4f46e5;
+  --primary-light: #818cf8;
+  --secondary-color: #22d3ee;
+  --accent-color: #f472b6;
+  --tertiary-color: #a78bfa;
+  --quaternary-color: #60a5fa;
+  --background-gradient-start: #f8fafc;
+  --background-gradient-end: #e2e8f0;
+  --card-bg: rgba(255, 255, 255, 0.85);
+  --text-primary: #1e293b;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --success-color: #10b981;
+  --error-color: #ef4444;
+  --warning-color: #f59e0b;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  --shadow-3xl: 0 35px 60px -15px rgba(0, 0, 0, 0.3);
+  --glow-color: rgba(99, 102, 241, 0.5);
+  --glow-secondary: rgba(34, 211, 238, 0.5);
+  --glow-accent: rgba(244, 114, 182, 0.5);
+}
+[data-theme="dark"] {
+  --background-gradient-start: #0f172a;
+  --background-gradient-end: #1e293b;
+  --card-bg: rgba(30, 41, 59, 0.85);
+  --text-primary: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-color: #334155;
+}
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, var(--background-gradient-start), var(--background-gradient-end));
+  min-height: 100vh;
+  color: var(--text-primary);
+  position: relative;
+  overflow-x: hidden;
+}
+/* Animated background */
+.bg-gradient {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--background-gradient-start), var(--background-gradient-end));
+  z-index: -3;
+}
+.bg-shape {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.3;
+  z-index: -2;
+  animation: float 25s infinite ease-in-out;
+}
+.bg-shape-1 {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, var(--primary-light), transparent);
+  top: -150px;
+  right: -150px;
+  animation-duration: 30s;
+}
+.bg-shape-2 {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, var(--secondary-color), transparent);
+  bottom: -100px;
+  left: -100px;
+  animation-duration: 25s;
+  animation-delay: -5s;
+}
+.bg-shape-3 {
+  width: 350px;
+  height: 350px;
+  background: radial-gradient(circle, var(--accent-color), transparent);
+  top: 40%;
+  left: 20%;
+  animation-duration: 35s;
+  animation-delay: -10s;
+}
+@keyframes float {
+  0%, 100% {
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  25% {
+    transform: translate(50px, -50px) rotate(90deg) scale(1.1);
+  }
+  50% {
+    transform: translate(-30px, 30px) rotate(180deg) scale(0.9);
+  }
+  75% {
+    transform: translate(30px, 50px) rotate(270deg) scale(1.05);
+  }
+}
+/* Main container */
+.main-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+  position: relative;
+  z-index: 1;
+}
+/* Header section */
+.header-section {
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 24px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-2xl);
+  position: relative;
+  overflow: hidden;
+}
+.header-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+  background-size: 200% 100%;
+  animation: gradient-flow 3s ease infinite;
+}
+@keyframes gradient-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+.page-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  letter-spacing: -0.02em;
+}
+.page-title i {
+  font-size: 2.2rem;
+  -webkit-text-fill-color: var(--primary-color);
+}
+.header-actions {
+  display: flex;
+  gap: 1rem;
+}
+.btn {
+  border-radius: 12px;
+  font-weight: 600;
+  padding: 0.8rem 1.5rem;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  color: white;
+  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+}
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+}
+.btn-secondary {
+  background: rgba(107, 114, 128, 0.2);
+  color: var(--text-primary);
+  backdrop-filter: blur(10px);
+}
+.btn-secondary:hover {
+  background: rgba(107, 114, 128, 0.3);
+  transform: translateY(-2px);
+}
+.btn-danger {
+  background: linear-gradient(135deg, var(--error-color), #dc2626);
+  color: white;
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+.btn-danger:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+}
+/* Stats cards */
+.stats-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+.stat-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-xl);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+  border-radius: 20px 20px 0 0;
+}
+.stat-card:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: var(--shadow-3xl);
+}
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: white;
+}
+.stat-value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+.stat-label {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+/* Filter section */
+.filter-section {
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow-xl);
+}
+.filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.filter-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.filter-controls {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.search-box {
+  position: relative;
+  flex: 1;
+  min-width: 300px;
+}
+.search-input {
+  width: 100%;
+  padding: 0.8rem 1rem 0.8rem 3rem;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: rgba(248, 250, 252, 0.6);
+  backdrop-filter: blur(10px);
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+.search-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  background: rgba(255, 255, 255, 0.9);
+}
+.search-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 1.2rem;
+}
+.filter-btn {
+  padding: 0.8rem 1.5rem;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: rgba(248, 250, 252, 0.6);
+  backdrop-filter: blur(10px);
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.filter-btn:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-2px);
+}
+.filter-btn.active {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: white;
+}
+.sort-btn {
+  padding: 0.8rem 1.5rem;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: rgba(248, 250, 252, 0.6);
+  backdrop-filter: blur(10px);
+  color: var(--text-primary);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.sort-btn:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-2px);
+}
+.sort-btn.active {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: white;
+}
+/* Participants grid */
+.participants-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+.participant-card {
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-xl);
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  animation: fadeInUp 0.6s ease-out;
+  animation-fill-mode: both;
+}
+.participant-card:nth-child(1) { animation-delay: 0.1s; }
+.participant-card:nth-child(2) { animation-delay: 0.2s; }
+.participant-card:nth-child(3) { animation-delay: 0.3s; }
+.participant-card:nth-child(4) { animation-delay: 0.4s; }
+.participant-card:nth-child(5) { animation-delay: 0.5s; }
+.participant-card:nth-child(6) { animation-delay: 0.6s; }
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.participant-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+  background-size: 200% 100%;
+  animation: gradient-flow 3s ease infinite;
+}
+.participant-card:hover {
+  transform: translateY(-10px) scale(1.02);
+  box-shadow: var(--shadow-3xl);
+}
+.participant-header {
+  padding: 1.5rem;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(34, 211, 238, 0.1));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.participant-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.participant-info {
+  flex: 1;
+}
+.participant-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 0.2rem;
+}
+.participant-email {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.participant-body {
+  padding: 1.5rem;
+}
+.participant-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.detail-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.detail-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--primary-color);
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+.detail-text {
+  flex: 1;
+}
+.detail-label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.2rem;
+}
+.detail-value {
+  font-size: 1rem;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.participant-footer {
+  padding: 1.5rem;
+  background: rgba(248, 250, 252, 0.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.participant-number {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.participant-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.action-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 1.2rem;
+}
+.confirm-btn {
+  background: rgba(244, 114, 182, 0.1);
+  color: var(--accent-color);
+}
+.confirm-btn:hover {
+  background: var(--accent-color);
+  color: white;
+  transform: scale(1.1);
+}
+.confirm-btn.confirmed {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--success-color);
+}
+.confirm-btn.confirmed:hover {
+  background: var(--success-color);
+  color: white;
+}
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  box-shadow: var(--shadow-xl);
+}
+.empty-icon {
+  width: 100px;
+  height: 100px;
+  margin: 0 auto 2rem;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(34, 211, 238, 0.1));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  color: var(--primary-color);
+}
+.empty-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+}
+.empty-text {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+}
+/* Theme toggle */
+.theme-toggle {
+  position: fixed;
+  top: 2rem;
+  right: 2rem;
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 100;
+}
+.theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.35);
+  transform: rotate(180deg) scale(1.1);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+}
+.theme-toggle i {
+  color: var(--text-primary);
+  font-size: 1.5rem;
+}
+/* Table view (alternative) */
+.table-container {
+  background: var(--card-bg);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-xl);
+  margin-bottom: 2rem;
+}
+.table-header {
+  padding: 1.5rem;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(34, 211, 238, 0.1));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.table-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.view-toggle {
+  display: flex;
+  gap: 0.5rem;
+}
+.view-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 1.2rem;
+  background: rgba(248, 250, 252, 0.6);
+  color: var(--text-muted);
+}
+.view-btn.active {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: white;
+}
+.table-content {
+  overflow-x: auto;
+}
+.participants-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.participants-table th {
+  background: rgba(248, 250, 252, 0.6);
+  padding: 1rem;
+  text-align: left;
+  font-weight: 700;
+  color: var(--text-primary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.3s ease;
+}
+.participants-table th:hover {
+  background: rgba(248, 250, 252, 0.9);
+}
+.participants-table td {
+  padding: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.participants-table tr:hover {
+  background: rgba(248, 250, 252, 0.3);
+}
+/* Responsive */
+@media (max-width: 768px) {
+  .main-container {
+    padding: 1rem;
+  }
+  .page-title {
+    font-size: 1.8rem;
+  }
+  .participants-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .filter-controls {
+    flex-direction: column;
+  }
+  .search-box {
+    min-width: 100%;
+  }
+  .theme-toggle {
+    top: 1rem;
+    right: 1rem;
+    width: 45px;
+    height: 45px;
+  }
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+</style>
+{% endblock %}
+{% block content %}
+<!-- Animated background -->
+<div class="bg-gradient"></div>
+<div class="bg-shape bg-shape-1"></div>
+<div class="bg-shape bg-shape-2"></div>
+<div class="bg-shape bg-shape-3"></div>
+<!-- Theme toggle -->
+<button class="theme-toggle" id="themeToggle">
+  <i class="bi bi-moon-fill" id="themeIcon"></i>
+</button>
+<div class="main-container">
+  <!-- Header section -->
+  <div class="header-section">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="bi bi-people-fill"></i>
+        Participants — {{ event.titre }}
+      </h1>
+      <div class="header-actions">
+        <a href="{% url 'evenements:event_detail' event.id %}" class="btn btn-secondary">
+          <i class="bi bi-arrow-left"></i> Retour
+        </a>
+        <a href="{% url 'registrations:export_participants_pdf' event.id %}" class="btn btn-danger">
+          <i class="bi bi-file-earmark-pdf"></i> Exporter PDF
+        </a>
+      </div>
+    </div>
+  </div>
+  {% if participants %}
+    <!-- Stats cards -->
+    <div class="stats-container">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="stat-value">{{ participants|length }}</div>
+        <div class="stat-label">Participants totaux</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="bi bi-person-plus"></i>
+        </div>
+        <div class="stat-value" id="recentCount">-</div>
+        <div class="stat-label">Inscriptions récentes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">
+          <i class="bi bi-calendar-check"></i>
+        </div>
+        <div class="stat-value" id="todayCount">-</div>
+        <div class="stat-label">Inscriptions aujourd'hui</div>
+      </div>
+    </div>
+    <!-- Filter section -->
+    <div class="filter-section">
+      <div class="filter-header">
+        <h3 class="filter-title">Filtrer et rechercher</h3>
+      </div>
+      <div class="filter-controls">
+        <div class="search-box">
+          <i class="bi bi-search search-icon"></i>
+          <input type="text" class="search-input" id="searchInput" placeholder="Rechercher un participant...">
+        </div>
+        <button class="sort-btn active" data-sort="name">
+          <i class="bi bi-sort-alpha-down"></i> Nom
+        </button>
+        <button class="sort-btn" data-sort="date">
+          <i class="bi bi-sort-down"></i> Date
+        </button>
+        <button class="sort-btn" data-sort="phone">
+          <i class="bi bi-telephone"></i> Téléphone
+        </button>
+        <button class="filter-btn" data-filter="recent">
+          <i class="bi bi-clock-history"></i> Récent
+        </button>
+      </div>
+    </div>
+    <!-- View toggle -->
+    <div class="table-container">
+      <div class="table-header">
+        <h3 class="table-title">Liste des participants</h3>
+        <div class="view-toggle">
+          <button class="view-btn active" id="gridViewBtn" title="Vue grille">
+            <i class="bi bi-grid-3x3-gap"></i>
+          </button>
+          <button class="view-btn" id="tableViewBtn" title="Vue tableau">
+            <i class="bi bi-table"></i>
+          </button>
+        </div>
+      </div>
+      <!-- Grid view -->
+      <div class="table-content" id="gridView">
+        <div class="participants-grid" id="participantsGrid">
+          {% for reg in participants %}
+            <div class="participant-card"
+                 data-registration-id="{{ reg.id }}"
+                 data-name="{{ reg.participant.username|lower }}"
+                 data-date="{{ reg.date_registered|date:'Y-m-d H:i' }}"
+                 data-phone="{% if reg.participant.phone_number %}{{ reg.participant.phone_number }}{% else %}N/A{% endif %}">
+              <div class="participant-header">
+                <div class="participant-avatar">
+                  {{ reg.participant.first_name|slice:":1"|upper }}{{ reg.participant.last_name|slice:":1"|upper }}
+                </div>
+                <div class="participant-info">
+                  <h3 class="participant-name">{{ reg.participant.first_name }} {{ reg.participant.last_name }}</h3>
+                  <div class="participant-email">
+                    <i class="bi bi-envelope"></i>
+                    {{ reg.participant.email }}
+                  </div>
+                </div>
+              </div>
+              <div class="participant-body">
+                <div class="participant-details">
+                  <div class="detail-item">
+                    <div class="detail-icon">
+                      <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <div class="detail-text">
+                      <div class="detail-label">Date d'inscription</div>
+                      <div class="detail-value">{{ reg.date_registered|date:"d/m/Y H:i" }}</div>
+                    </div>
+                  </div>
+                  <div class="detail-item">
+                    <div class="detail-icon">
+                      <i class="bi bi-person-badge"></i>
+                    </div>
+                    <div class="detail-text">
+                      <div class="detail-label">ID participant</div>
+                      <div class="detail-value">#{{ reg.participant.id }}</div>
+                    </div>
+                  </div>
+                  <div class="detail-item">
+                    <div class="detail-icon">
+                      <i class="bi bi-telephone"></i>
+                    </div>
+                    <div class="detail-text">
+                      <div class="detail-label">Téléphone</div>
+                      <div class="detail-value">
+                        {% if reg.participant.phone_number %}
+                          {{ reg.participant.phone_number }}
+                        {% else %}
+                          N/A
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="detail-item">
+                    <div class="detail-icon">
+                      <i class="bi {% if reg.confirmed %}bi-check-circle-fill{% else %}bi-x-circle{% endif %}"></i>
+                    </div>
+                    <div class="detail-text">
+                      <div class="detail-label">Statut</div>
+                      <div class="detail-value">
+                        {% if reg.confirmed %}
+                          <span style="color: var(--success-color);">Confirmé</span>
+                        {% else %}
+                          <span style="color: var(--error-color);">En attente</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="participant-footer">
+                <div class="participant-number">
+                  <i class="bi bi-hash"></i>
+                  Participant #{{ forloop.counter }}
+                </div>
+                <div class="participant-actions">
+                  {% if reg.event.organisateur == request.user %}
+                    <button class="action-btn confirm-btn {% if reg.confirmed %}confirmed{% endif %}"
+                            title="{% if reg.confirmed %}Annuler la confirmation{% else %}Confirmer{% endif %}"
+                            data-registration-id="{{ reg.id }}">
+                      <i class="bi {% if reg.confirmed %}bi-check-circle-fill{% else %}bi-check-circle{% endif %}"></i>
+                    </button>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      <!-- Table view -->
+      <div class="table-content" id="tableView" style="display: none;">
+        <table class="participants-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Prénom</th>
+              <th>Nom</th>
+              <th>Email</th>
+              <th>Téléphone</th>
+              <th>Date d'inscription</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            {% for reg in participants %}
+              <tr data-registration-id="{{ reg.id }}">
+                <td>{{ forloop.counter }}</td>
+                <td>{{ reg.participant.first_name|default:"N/A" }}</td>
+                <td>{{ reg.participant.last_name|default:"N/A" }}</td>
+                <td>{{ reg.participant.email }}</td>
+                <td>
+                  {% if reg.participant.phone_number %}
+                    {{ reg.participant.phone_number }}
+                  {% else %}
+                    N/A
+                  {% endif %}
+                </td>
+                <td>{{ reg.date_registered|date:"d/m/Y H:i" }}</td>
+                <td>
+                  {% if reg.confirmed %}
+                    <span style="color: var(--success-color);">Confirmé</span>
+                  {% else %}
+                    <span style="color: var(--error-color);">En attente</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <!-- Empty state -->
+    <div class="empty-state">
+      <div class="empty-icon">
+        <i class="bi bi-people"></i>
+      </div>
+      <h2 class="empty-title">Aucun participant inscrit</h2>
+      <p class="empty-text">Personne ne s'est encore inscrit à cet événement.</p>
+      <a href="{% url 'evenements:event_detail' event.id %}" class="btn btn-primary">
+        <i class="bi bi-arrow-left"></i> Retour à l'événement
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const searchInput = document.getElementById('searchInput');
+  const sortBtns = document.querySelectorAll('.sort-btn');
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const gridViewBtn = document.getElementById('gridViewBtn');
+  const tableViewBtn = document.getElementById('tableViewBtn');
+  const gridView = document.getElementById('gridView');
+  const tableView = document.getElementById('tableView');
+  const participantCards = document.querySelectorAll('.participant-card');
+  const tableRows = document.querySelectorAll('#tableBody tr');
+  const recentCount = document.getElementById('recentCount');
+  const todayCount = document.getElementById('todayCount');
+
+  // Calculate stats
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const recentDate = new Date();
+  recentDate.setDate(recentDate.getDate() - 7);
+  recentDate.setHours(0, 0, 0, 0);
+  let recentRegistrations = 0;
+  let todayRegistrations = 0;
+  participantCards.forEach(card => {
+    const regDate = new Date(card.dataset.date);
+    if (regDate >= recentDate) {
+      recentRegistrations++;
+    }
+    if (regDate >= today) {
+      todayRegistrations++;
+    }
+  });
+
+  // Update stats with animation
+  animateValue(recentCount, 0, recentRegistrations, 1000);
+  animateValue(todayCount, 0, todayRegistrations, 1000);
+
+  // Animate number counting
+  function animateValue(element, start, end, duration) {
+    const range = end - start;
+    const increment = range / (duration / 16);
+    let current = start;
+    const timer = setInterval(() => {
+      current += increment;
+      if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+        element.textContent = end;
+        clearInterval(timer);
+      } else {
+        element.textContent = Math.floor(current);
+      }
+    }, 16);
+  }
+
+  // Theme toggle functionality
+  themeToggle.addEventListener('click', function() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    if (newTheme === 'dark') {
+      themeIcon.classList.remove('bi-moon-fill');
+      themeIcon.classList.add('bi-sun-fill');
+    } else {
+      themeIcon.classList.remove('bi-sun-fill');
+      themeIcon.classList.add('bi-moon-fill');
+    }
+    localStorage.setItem('theme', newTheme);
+    // Add pulse effect
+    this.style.transform = 'rotate(180deg) scale(1.2)';
+    setTimeout(() => {
+      this.style.transform = 'rotate(180deg) scale(1.1)';
+    }, 200);
+  });
+
+  // Load saved theme
+  const savedTheme = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  if (savedTheme === 'dark') {
+    themeIcon.classList.remove('bi-moon-fill');
+    themeIcon.classList.add('bi-sun-fill');
+  }
+
+  // View toggle functionality
+  gridViewBtn.addEventListener('click', function() {
+    gridView.style.display = 'block';
+    tableView.style.display = 'none';
+    gridViewBtn.classList.add('active');
+    tableViewBtn.classList.remove('active');
+  });
+
+  tableViewBtn.addEventListener('click', function() {
+    gridView.style.display = 'none';
+    tableView.style.display = 'block';
+    gridViewBtn.classList.remove('active');
+    tableViewBtn.classList.add('active');
+  });
+
+  // Search functionality
+  searchInput.addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    participantCards.forEach(card => {
+      const name = card.dataset.name;
+      const phone = card.dataset.phone.toLowerCase();
+      const isVisible = name.includes(searchTerm) || phone.includes(searchTerm);
+      if (isVisible) {
+        card.style.display = 'block';
+        card.style.animation = 'fadeInUp 0.6s ease-out';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+    tableRows.forEach(row => {
+      const firstName = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+      const lastName = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+      const phone = row.querySelector('td:nth-child(5)').textContent.toLowerCase();
+      const isVisible = firstName.includes(searchTerm) || lastName.includes(searchTerm) || phone.includes(searchTerm);
+      if (isVisible) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  });
+
+  // Sort functionality
+  sortBtns.forEach(btn => {
+    btn.addEventListener('click', function() {
+      // Update active state
+      sortBtns.forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      const sortBy = this.dataset.sort;
+      if (sortBy === 'name') {
+        sortByName();
+      } else if (sortBy === 'date') {
+        sortByDate();
+      } else if (sortBy === 'phone') {
+        sortByPhone();
+      }
+    });
+  });
+
+  // Filter functionality
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', function() {
+      // Update active state
+      filterBtns.forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      const filterBy = this.dataset.filter;
+      if (filterBy === 'recent') {
+        filterByRecent();
+      }
+    });
+  });
+
+  // Sort by name function
+  function sortByName() {
+    const sortedCards = Array.from(participantCards).sort((a, b) => {
+      const nameA = a.querySelector('.participant-name').textContent.toLowerCase();
+      const nameB = b.querySelector('.participant-name').textContent.toLowerCase();
+      return nameA.localeCompare(nameB);
+    });
+    const grid = document.getElementById('participantsGrid');
+    grid.innerHTML = '';
+    sortedCards.forEach(card => {
+      grid.appendChild(card);
+    });
+    // Also sort table
+    const sortedRows = Array.from(tableRows).sort((a, b) => {
+      const nameA = a.querySelector('td:nth-child(2)').textContent.toLowerCase();
+      const nameB = b.querySelector('td:nth-child(2)').textContent.toLowerCase();
+      return nameA.localeCompare(nameB);
+    });
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+    sortedRows.forEach(row => {
+      tbody.appendChild(row);
+    });
+  }
+
+  // Sort by date function
+  function sortByDate() {
+    const sortedCards = Array.from(participantCards).sort((a, b) => {
+      return new Date(b.dataset.date) - new Date(a.dataset.date);
+    });
+    const grid = document.getElementById('participantsGrid');
+    grid.innerHTML = '';
+    sortedCards.forEach(card => {
+      grid.appendChild(card);
+    });
+    // Also sort table
+    const sortedRows = Array.from(tableRows).sort((a, b) => {
+      const dateA = new Date(a.querySelector('td:nth-child(6)').textContent.split('/').reverse().join('-') + "T00:00:00");
+      const dateB = new Date(b.querySelector('td:nth-child(6)').textContent.split('/').reverse().join('-') + "T00:00:00");
+      return dateB - dateA;
+    });
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+    sortedRows.forEach(row => {
+      tbody.appendChild(row);
+    });
+  }
+
+  // Sort by phone function
+  function sortByPhone() {
+    const sortedCards = Array.from(participantCards).sort((a, b) => {
+      const phoneA = a.dataset.phone;
+      const phoneB = b.dataset.phone;
+      return phoneA.localeCompare(phoneB);
+    });
+    const grid = document.getElementById('participantsGrid');
+    grid.innerHTML = '';
+    sortedCards.forEach(card => {
+      grid.appendChild(card);
+    });
+    // Also sort table
+    const sortedRows = Array.from(tableRows).sort((a, b) => {
+      const phoneA = a.querySelector('td:nth-child(5)').textContent.toLowerCase();
+      const phoneB = b.querySelector('td:nth-child(5)').textContent.toLowerCase();
+      return phoneA.localeCompare(phoneB);
+    });
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = '';
+    sortedRows.forEach(row => {
+      tbody.appendChild(row);
+    });
+  }
+
+  // Filter by recent function
+  function filterByRecent() {
+    const recentDate = new Date();
+    recentDate.setDate(recentDate.getDate() - 7);
+    recentDate.setHours(0, 0, 0, 0);
+    participantCards.forEach(card => {
+      const regDate = new Date(card.dataset.date);
+      const isRecent = regDate >= recentDate;
+      if (isRecent) {
+        card.style.display = 'block';
+        card.style.animation = 'fadeInUp 0.6s ease-out';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+    tableRows.forEach(row => {
+      const regDate = new Date(row.querySelector('td:nth-child(6)').textContent.split('/').reverse().join('-') + "T00:00:00");
+      const isRecent = regDate >= recentDate;
+      if (isRecent) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  }
+
+  // Function to update registration status in both views
+  function updateRegistrationStatus(registrationId, isConfirmed) {
+    // Update in grid view
+    const card = document.querySelector(`.participant-card[data-registration-id="${registrationId}"]`);
+    if (card) {
+      const statusElement = card.querySelector('.detail-value:last-child');
+      const confirmBtn = card.querySelector('.confirm-btn');
+      if (isConfirmed) {
+        statusElement.innerHTML = '<span style="color: var(--success-color);">Confirmé</span>';
+        confirmBtn.classList.add('confirmed');
+        confirmBtn.innerHTML = '<i class="bi bi-check-circle-fill"></i>';
+        confirmBtn.setAttribute('title', 'Annuler la confirmation');
+      } else {
+        statusElement.innerHTML = '<span style="color: var(--error-color);">En attente</span>';
+        confirmBtn.classList.remove('confirmed');
+        confirmBtn.innerHTML = '<i class="bi bi-check-circle"></i>';
+        confirmBtn.setAttribute('title', 'Confirmer');
+      }
+    }
+
+    // Update in table view
+    const row = document.querySelector(`#tableBody tr[data-registration-id="${registrationId}"]`);
+    if (row) {
+      const statusCell = row.querySelector('td:last-child');
+      if (isConfirmed) {
+        statusCell.innerHTML = '<span style="color: var(--success-color);">Confirmé</span>';
+      } else {
+        statusCell.innerHTML = '<span style="color: var(--error-color);">En attente</span>';
+      }
+    }
+  }
+
+  // Confirm button functionality
+  document.querySelectorAll('.confirm-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const registrationId = this.dataset.registrationId;
+      fetch(`/registrations/toggle_confirmation/${registrationId}/`, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': '{{ csrf_token }}',
+          'Content-Type': 'application/json',
+        },
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          // Update status in both views
+          updateRegistrationStatus(registrationId, data.confirmed);
+
+          // Show notification
+          const notification = document.createElement('div');
+          notification.className = 'position-fixed top-0 end-0 p-3';
+          notification.style.zIndex = '1050';
+          notification.innerHTML = `
+            <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+              <div class="toast-header">
+                <i class="bi ${data.confirmed ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger'} me-2"></i>
+                <strong class="me-auto">Succès</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+              </div>
+              <div class="toast-body">
+                L'inscription a été ${data.confirmed ? 'confirmée' : 'annulée'} avec succès.
+              </div>
+            </div>
+          `;
+          document.body.appendChild(notification);
+          setTimeout(() => {
+            document.body.removeChild(notification);
+          }, 5000);
+        }
+      });
+    });
+  });
+});
+</script>
+{% endblock %}
