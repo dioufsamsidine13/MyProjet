@@ -396,6 +396,8 @@ section {
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
+    /* Ajout pour centrer le contenu */
+    text-align: center;
 }
 
 .feature-card:hover, .team-card:hover, .testimonial-card:hover {
@@ -432,6 +434,10 @@ section {
 }
 
 /* Team Card */
+.team-card {
+    text-align: center;
+}
+
 .team-icon {
     font-size: 3rem;
     margin-bottom: 1rem;
@@ -482,16 +488,19 @@ section {
 }
 
 .contact-container {
-    max-width: 1000px;
+    max-width: 1000px; /* Ajusté pour un meilleur affichage */
     margin: 0 auto;
     padding: 0 1rem;
 }
 
+/* MODIFICATIONS CLÉS POUR L'ALIGNEMENT */
 .contact-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 3rem;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
     margin-top: 3rem;
+    /* Assure que toutes les cartes de la grille ont la même hauteur */
+    align-items: stretch;
 }
 
 .contact-card {
@@ -499,11 +508,17 @@ section {
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 1rem;
-    padding: 2.5rem;
+    padding: 2rem;
     text-align: center;
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
+    /* Transforme la carte en conteneur flex pour aligner son contenu */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start; /* Aligne le contenu au début de l'axe principal */
+    height: 100%; /* S'assure que la carte remplit la hauteur de la cellule de la grille */
 }
 
 .contact-card:hover {
@@ -513,31 +528,37 @@ section {
 }
 
 .contact-icon {
-    width: 100px;
-    height: 100px;
-    margin: 0 auto 2rem;
+    width: 80px;
+    height: 80px;
+    margin-bottom: 1.5rem;
     background: var(--gradient-holographic);
     background-size: 200% 200%;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.5rem;
+    font-size: 2rem;
     color: white;
     animation: holographic 4s ease infinite;
+    flex-shrink: 0; /* Empêche l'icône de rétrécir */
 }
 
 .contact-title {
     color: white;
     font-weight: 700;
-    font-size: 1.5rem;
+    font-size: 1.3rem;
     margin-bottom: 1rem;
 }
 
 .contact-info {
     color: rgba(255, 255, 255, 0.7);
-    font-size: 1.1rem;
+    font-size: 1rem;
     line-height: 1.8;
+    /* Permet à ce bloc de prendre l'espace restant et de centrer verticalement son contenu */
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .contact-info a {
@@ -549,34 +570,6 @@ section {
 .contact-info a:hover {
     color: white;
     transform: translateX(5px);
-}
-
-.contact-social {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-    margin-top: 1.5rem;
-}
-
-.social-link {
-    width: 50px;
-    height: 50px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 1.3rem;
-    transition: all 0.3s ease;
-    text-decoration: none;
-}
-
-.social-link:hover {
-    background: var(--gradient-holographic);
-    transform: translateY(-5px);
-    box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
 }
 
 /* FAQ Section */
@@ -761,6 +754,10 @@ section {
     .testimonials-grid {
         grid-template-columns: 1fr;
     }
+
+    .contact-grid {
+        grid-template-columns: 1fr;
+    }
 }
 </style>
 {% endblock %}
@@ -798,11 +795,11 @@ section {
         <h1 class="hero-title">Organisez et participez aux événements universitaires</h1>
         <p class="hero-subtitle">La plateforme tout-en-un pour gérer les conférences, soutenances et activités culturelles de votre campus</p>
         <div class="hero-buttons">
-            <a href="{% url 'evenements:event_create' %}" class="btn btn-primary">
+            <a href="{% url 'utilisateurs:login' %}" class="btn btn-primary">
                 <i class="bi bi-plus-circle"></i>
                 Créer un événement
             </a>
-            <a href="{% url 'evenements:event_list' %}" class="btn btn-outline">
+            <a href="{% url 'utilisateurs:login' %}" class="btn btn-outline">
                 <i class="bi bi-calendar-event"></i>
                 Explorer les événements
             </a>
@@ -838,13 +835,6 @@ section {
                 </div>
                 <h3 class="feature-title">Inscriptions simplifiées</h3>
                 <p class="feature-description">Les étudiants peuvent s'inscrire en un clic et suivre les événements</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <i class="bi bi-bell-fill"></i>
-                </div>
-                <h3 class="feature-title">Notifications</h3>
-                <p class="feature-description">Soyez informé en temps réel des nouveaux événements et mises à jour</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon">
@@ -929,8 +919,8 @@ section {
                     <i class="bi bi-person-circle"></i>
                 </div>
                 <p class="testimonial-text">"UniEvents a transformé la façon dont nous organisons des événements sur notre campus. C'est simple, efficace et tous les étudiants adorent l'utiliser!"</p>
-                <h4 class="testimonial-name">Marie Dubois</h4>
-                <p class="testimonial-role">Responsable associative</p>
+                <h4 class="testimonial-name">Modou GAYE</h4>
+                <p class="testimonial-role">Etudiant en L3-IG</p>
                 <div class="testimonial-rating">
                     <i class="bi bi-star-fill"></i>
                     <i class="bi bi-star-fill"></i>
@@ -944,8 +934,8 @@ section {
                     <i class="bi bi-person-circle"></i>
                 </div>
                 <p class="testimonial-text">"Grâce à UniEvents, je ne rate plus aucun événement intéressant sur le campus. Les notifications et le calendrier intégré sont parfaits!"</p>
-                <h4 class="testimonial-name">Thomas Martin</h4>
-                <p class="testimonial-role">Étudiant en Master</p>
+                <h4 class="testimonial-name">Awa MBENGUE</h4>
+                <p class="testimonial-role">Etudiante en L3-IG</p>
                 <div class="testimonial-rating">
                     <i class="bi bi-star-fill"></i>
                     <i class="bi bi-star-fill"></i>
@@ -959,8 +949,8 @@ section {
                     <i class="bi bi-person-circle"></i>
                 </div>
                 <p class="testimonial-text">"En tant qu'organisateur de conférences, UniEvents m'a fait gagner un temps précieux. La gestion des inscriptions est automatisée!"</p>
-                <h4 class="testimonial-name">Prof. Sophie Bernard</h4>
-                <p class="testimonial-role">Chercheuse et formatrice</p>
+                <h4 class="testimonial-name">Mor Talla DIOP</h4>
+                <p class="testimonial-role">Etudiant en L3-IG</p>
                 <div class="testimonial-rating">
                     <i class="bi bi-star-fill"></i>
                     <i class="bi bi-star-fill"></i>
@@ -1011,15 +1001,6 @@ section {
                 </div>
             </div>
 
-            <div class="faq-item">
-                <div class="faq-question">
-                    <h3>Comment recevoir des notifications pour les nouveaux événements ?</h3>
-                    <i class="bi bi-plus faq-toggle"></i>
-                </div>
-                <div class="faq-answer">
-                    <p>Activez les notifications dans vos paramètres de profil. Vous pouvez choisir de recevoir des alertes par email ou via l'application mobile pour les nouveaux événements correspondant à vos centres d'intérêt.</p>
-                </div>
-            </div>
 
             <div class="faq-item">
                 <div class="faq-question">
@@ -1049,9 +1030,9 @@ section {
                 </div>
                 <h3 class="contact-title">Adresse</h3>
                 <div class="contact-info">
-                    <p>Campus Universitaire</p>
+                    <p>Grand MBOW</p>
                     <p>Bâtiment A, Bureau 203</p>
-                    <p>75014 Paris, France</p>
+                    <p>Dakar, Senegal</p>
                 </div>
             </div>
 
@@ -1061,7 +1042,7 @@ section {
                 </div>
                 <h3 class="contact-title">Téléphone</h3>
                 <div class="contact-info">
-                    <p><a href="tel:+33123456789">+33 1 23 45 67 89</a></p>
+                    <p><a href="tel:+33123456789">+221 77 209 72 86</a></p>
                     <p>Lun-Ven: 9h-18h</p>
                 </div>
             </div>
@@ -1072,47 +1053,8 @@ section {
                 </div>
                 <h3 class="contact-title">Email</h3>
                 <div class="contact-info">
-                    <p><a href="mailto:contact@unievents.edu">contact@unievents.edu</a></p>
-                    <p><a href="mailto:support@unievents.edu">support@unievents.edu</a></p>
-                </div>
-            </div>
-        </div>
-
-        <div class="contact-grid" style="margin-top: 4rem;">
-            <div class="contact-card">
-                <div class="contact-icon">
-                    <i class="bi bi-clock-fill"></i>
-                </div>
-                <h3 class="contact-title">Horaires</h3>
-                <div class="contact-info">
-                    <p>Lundi - Vendredi: 9h - 18h</p>
-                    <p>Samedi: 10h - 16h</p>
-                    <p>Dimanche: Fermé</p>
-                </div>
-            </div>
-
-            <div class="contact-card">
-                <div class="contact-icon">
-                    <i class="bi bi-headset"></i>
-                </div>
-                <h3 class="contact-title">Support</h3>
-                <div class="contact-info">
-                    <p>Support technique 24/7</p>
-                    <p><a href="mailto:support@unievents.edu">support@unievents.edu</a></p>
-                    <p>Chat disponible sur le site</p>
-                </div>
-            </div>
-
-            <div class="contact-card">
-                <div class="contact-icon">
-                    <i class="bi bi-share-fill"></i>
-                </div>
-                <h3 class="contact-title">Réseaux Sociaux</h3>
-                <div class="contact-social">
-                    <a href="#" class="social-link"><i class="bi bi-facebook"></i></a>
-                    <a href="#" class="social-link"><i class="bi bi-twitter"></i></a>
-                    <a href="#" class="social-link"><i class="bi bi-instagram"></i></a>
-                    <a href="#" class="social-link"><i class="bi bi-linkedin"></i></a>
+                    <p><a href="mailto:contact@unievents.edu">dioufsamsidine4@gmail.com</a></p>
+                    <p><a href="mailto:support@unievents.edu">dioufsamsidine6@gmail.com</a></p>
                 </div>
             </div>
         </div>
@@ -1137,20 +1079,11 @@ section {
                 </ul>
             </div>
             <div>
-                <h3 class="footer-title">Ressources</h3>
-                <ul class="footer-links">
-                    <li><a href="#">Documentation</a></li>
-                    <li><a href="#">Support</a></li>
-                    <li><a href="#">API</a></li>
-                    <li><a href="#">Blog</a></li>
-                </ul>
-            </div>
-            <div>
                 <h3 class="footer-title">Contact</h3>
                 <ul class="footer-links">
-                    <li><i class="bi bi-envelope me-2"></i>contact@unievents.edu</li>
-                    <li><i class="bi bi-telephone me-2"></i>+33 1 23 45 67 89</li>
-                    <li><i class="bi bi-geo-alt me-2"></i>Campus Universitaire, France</li>
+                    <li><i class="bi bi-envelope me-2"></i>dioufsamsidine4@gmail.com</li>
+                    <li><i class="bi bi-telephone me-2"></i>+221 77 209 72 86</li>
+                    <li><i class="bi bi-geo-alt me-2"></i>Grand MBAO</li>
                 </ul>
             </div>
         </div>

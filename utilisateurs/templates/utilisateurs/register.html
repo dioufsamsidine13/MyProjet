@@ -472,7 +472,8 @@ body::before {
                 <div class="card-header">
                     <img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Inscription" class="illustration">
                     <h2 class="mb-1">Créer un compte étudiant</h2>
-                    <p class="mb-0">Plateforme Événements Universitaires</p>
+                    <p class="mb-2">Plateforme Événements Universitaires</p>
+                    <small class="d-block opacity-75"><i class="fas fa-info-circle me-1"></i> Les comptes administrateurs sont prédéfinis. Seuls les comptes étudiants peuvent être créés.</small>
                 </div>
                 <div class="card-body p-4">
                     {% if messages %}
@@ -549,6 +550,11 @@ body::before {
                         <span class="text-muted">Déjà inscrit ? </span>
                         <a href="{% url 'utilisateurs:login' %}" class="link-text">
                             Se connecter
+                        </a>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <a href="{% url 'home' %}" class="link-text">
+                            Retour
                         </a>
                     </div>
                 </div>

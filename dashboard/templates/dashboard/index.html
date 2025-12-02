@@ -75,6 +75,13 @@
     100% { transform: translateY(0px); }
   }
 
+  /* NOUVEAU : Animation pour la barre de recherche */
+  @keyframes pulse-search {
+    0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+    70% { box-shadow: 0 0 0 0.5rem rgba(79, 70, 229, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+  }
+
   .fade-in {
     animation: fadeIn 0.5s ease-out forwards;
   }
@@ -248,6 +255,7 @@
     transform: rotate(10deg);
   }
 
+  /* NOUVEAU : Styles pour la barre de recherche dynamique */
   .search-bar {
     position: relative;
     margin-right: auto;
@@ -262,10 +270,16 @@
     transform: translateY(-50%);
     color: var(--text-secondary);
     z-index: 2;
+    transition: var(--transition);
+  }
+
+  .search-bar:focus-within i {
+    color: var(--primary);
   }
 
   .search-bar .form-control {
     padding-left: 2.5rem;
+    padding-right: 2.5rem;
     border-radius: 50px;
     background-color: #f8f9fa;
     border: 1px solid var(--border);
@@ -277,6 +291,108 @@
     border-color: var(--primary);
     background-color: #fff;
   }
+
+  .search-bar.searching .form-control {
+    animation: pulse-search 1.5s infinite;
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 50%;
+    transition: var(--transition);
+    z-index: 3;
+  }
+
+  .search-clear-btn:hover {
+    color: var(--danger);
+    background-color: rgba(239, 68, 68, 0.1);
+  }
+
+  .search-spinner {
+    position: absolute;
+    right: 3rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+  }
+
+  .search-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 12px;
+    box-shadow: var(--card-hover-shadow);
+    border: 1px solid var(--border);
+    margin-top: 0.5rem;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+  }
+
+  .search-suggestions.show {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .search-suggestion-item {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--lighter);
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+  }
+
+  .search-suggestion-item:last-child {
+    border-bottom: none;
+  }
+
+  .search-suggestion-item:hover {
+    background-color: rgba(79, 70, 229, 0.05);
+  }
+
+  .search-suggestion-item i {
+    margin-right: 0.75rem;
+    color: var(--primary);
+  }
+
+  .search-suggestion-item .suggestion-title {
+    font-weight: 500;
+  }
+
+  .search-suggestion-item .suggestion-meta {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+
+  .search-suggestion-highlight {
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  .search-no-results {
+    padding: 1rem;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+
+  .search-no-results i {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
 
   .navbar-actions {
     display: flex;
@@ -821,7 +937,7 @@
   /* Responsive */
   @media (max-width: 992px) {
     .row.mb-4 .col-md-6.col-lg-3:last-child {
-        margin-bottom: 1rem;
+      margin-bottom: 1rem;
     }
   }
 
@@ -964,9 +1080,19 @@
       <button class="mobile-menu-toggle d-md-none" id="mobileMenuToggle">
         <i class="bx bx-menu"></i>
       </button>
+      <!-- NOUVEAU : Barre de recherche dynamique -->
       <div class="search-bar d-none d-md-flex">
         <i class="bx bx-search"></i>
         <input type="text" class="form-control" placeholder="Rechercher des événements..." id="globalSearch">
+        <button class="search-clear-btn" id="searchClearBtn" style="display: none;">
+          <i class="bx bx-x"></i>
+        </button>
+        <div class="search-spinner" id="searchSpinner" style="display: none;">
+          <div class="spinner-border spinner-border-sm text-primary" role="status">
+            <span class="visually-hidden">Recherche...</span>
+          </div>
+        </div>
+        <div class="search-suggestions" id="searchSuggestions"></div>
       </div>
       <a class="navbar-brand d-none d-lg-flex" href="{% url 'dashboard:index' %}">
         <i class="bx bxs-calendar-event"></i>
@@ -994,7 +1120,8 @@
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" href="{% url 'utilisateurs:profile' %}"><i class="bx bx-user me-2"></i> Profil</a></li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="#"><i class="bx bx-log-out me-2"></i> Déconnexion</a></li>
+            <!-- NOUVEAU : Lien de déconnexion dynamique -->
+            <li><a class="dropdown-item" href="#" id="logoutBtn"><i class="bx bx-log-out me-2"></i> Déconnexion</a></li>
           </ul>
         </div>
       </div>
@@ -1882,6 +2009,167 @@
       document.getElementById('sidebar').classList.toggle('show');
     });
 
+    // NOUVEAU : Logique pour la barre de recherche dynamique
+    const searchInput = document.getElementById('globalSearch');
+    const searchClearBtn = document.getElementById('searchClearBtn');
+    const searchSpinner = document.getElementById('searchSpinner');
+    const searchSuggestions = document.getElementById('searchSuggestions');
+    let searchTimeout;
+    let searchSuggestionsTimeout;
+
+    if (searchInput) {
+      searchInput.addEventListener('input', function(e) {
+        const searchTerm = e.target.value.trim();
+
+        if (searchTerm.length > 0) {
+          searchClearBtn.style.display = 'block';
+        } else {
+          searchClearBtn.style.display = 'none';
+          searchSuggestions.classList.remove('show');
+        }
+
+        clearTimeout(searchTimeout);
+
+        if (searchTerm.length >= 2 || searchTerm.length === 0) {
+          if (searchTerm.length >= 2) {
+            searchSpinner.style.display = 'block';
+            document.querySelector('.search-bar').classList.add('searching');
+
+            clearTimeout(searchSuggestionsTimeout);
+            searchSuggestionsTimeout = setTimeout(() => {
+              fetchSearchSuggestions(searchTerm);
+            }, 300);
+          } else {
+            searchSpinner.style.display = 'none';
+            document.querySelector('.search-bar').classList.remove('searching');
+          }
+
+          searchTimeout = setTimeout(() => {
+            loadEvents(1, { search: searchTerm });
+          }, 500);
+        }
+      });
+
+      searchClearBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        searchClearBtn.style.display = 'none';
+        searchSpinner.style.display = 'none';
+        searchSuggestions.classList.remove('show');
+        document.querySelector('.search-bar').classList.remove('searching');
+        loadEvents(1, {});
+      });
+
+      searchInput.addEventListener('focus', function() {
+        if (this.value.trim().length >= 2) {
+          fetchSearchSuggestions(this.value.trim());
+        }
+      });
+
+      document.addEventListener('click', function(e) {
+        if (!searchInput.contains(e.target) && !searchSuggestions.contains(e.target)) {
+          searchSuggestions.classList.remove('show');
+        }
+      });
+    }
+
+    // CORRIGÉ : Utilise une URL plus robuste avec gestion d'erreur
+    function fetchSearchSuggestions(searchTerm) {
+      let searchUrl;
+      try {
+        // Tente d'utiliser l'URL de Django (recommandé)
+        searchUrl = `{% url 'dashboard:search_suggestions' %}`;
+      } catch (e) {
+        // Fallback si l'URL n'est pas trouvée dans le contexte du template
+        console.warn("URL 'dashboard:search_suggestions' non trouvée, utilisation de l'URL codée en dur.");
+        searchUrl = '/dashboard/search-suggestions/';
+      }
+
+      fetch(`${searchUrl}?q=${encodeURIComponent(searchTerm)}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          return response.json();
+        })
+        .then(data => {
+          displaySearchSuggestions(data, searchTerm);
+        })
+        .catch(error => {
+          console.error("Erreur lors de la récupération des suggestions de recherche:", error);
+          searchSuggestions.classList.remove('show');
+        })
+        .finally(() => {
+          searchSpinner.style.display = 'none';
+          document.querySelector('.search-bar').classList.remove('searching');
+        });
+    }
+
+    function displaySearchSuggestions(suggestions, searchTerm) {
+      searchSuggestions.innerHTML = '';
+
+      if (suggestions.length === 0) {
+        searchSuggestions.innerHTML = `
+          <div class="search-no-results">
+            <i class="bx bx-search"></i>
+            <div>Aucun résultat trouvé pour "${searchTerm}"</div>
+          </div>
+        `;
+      } else {
+        suggestions.forEach(suggestion => {
+          const suggestionItem = document.createElement('div');
+          suggestionItem.className = 'search-suggestion-item';
+
+          const highlightedTitle = suggestion.title.replace(
+            new RegExp(searchTerm, 'gi'),
+            match => `<span class="search-suggestion-highlight">${match}</span>`
+          );
+
+          suggestionItem.innerHTML = `
+            <i class="bx bx-calendar-event"></i>
+            <div>
+              <div class="suggestion-title">${highlightedTitle}</div>
+              <div class="suggestion-meta">${suggestion.date} • ${suggestion.location}</div>
+            </div>
+          `;
+
+          suggestionItem.addEventListener('click', function() {
+            searchInput.value = suggestion.title;
+            searchSuggestions.classList.remove('show');
+            loadEvents(1, { search: suggestion.title });
+          });
+
+          searchSuggestions.appendChild(suggestionItem);
+        });
+      }
+
+      searchSuggestions.classList.add('show');
+    }
+
+    // NOUVEAU : Logique pour la déconnexion dynamique
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+
+        Swal.fire({
+          title: 'Déconnexion ?',
+          text: "Êtes-vous sûr de vouloir vous déconnecter ?",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#4f46e5', // Couleur primaire du thème
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: 'Oui, me déconnecter',
+          cancelButtonText: 'Annuler'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            // Rediriger vers l'URL de déconnexion de Django
+            window.location.href = "{% url 'home' %}";
+          }
+        });
+      });
+    }
+
+
     // Filter form submission
     document.getElementById('filterForm').addEventListener('submit', function(e) {
       e.preventDefault();
@@ -1908,14 +2196,6 @@
     document.getElementById('refreshBtn').addEventListener('click', function() {
       loadInitialData();
       showSuccessNotification("Données actualisées avec succès");
-    });
-
-    // Global search
-    document.getElementById('globalSearch').addEventListener('input', function(e) {
-      const searchTerm = e.target.value.toLowerCase();
-      if (searchTerm.length > 2 || searchTerm.length === 0) {
-        loadEvents(1, { search: searchTerm });
-      }
     });
 
     // Category and Status filter items

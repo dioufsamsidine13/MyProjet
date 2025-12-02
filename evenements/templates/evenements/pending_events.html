@@ -258,6 +258,124 @@ body {
   margin: 0 0.75rem;
 }
 
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+}
+
+.nav-user:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,
+    var(--primary-color),
+    var(--secondary-color));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.user-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.user-role {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* User dropdown menu */
+.user-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  min-width: 200px;
+  padding: 0.5rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all 0.3s ease;
+  z-index: 1001;
+}
+
+.user-dropdown::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: 20px;
+  width: 12px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  transform: rotate(45deg);
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.user-dropdown.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.user-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.user-dropdown-item:hover {
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--primary-color);
+  transform: translateX(5px);
+}
+
+.user-dropdown-item i {
+  font-size: 1rem;
+}
+
+.user-dropdown-divider {
+  height: 1px;
+  background: rgba(99, 102, 241, 0.2);
+  margin: 0.5rem 0;
+}
+
 /* Mobile menu toggle */
 .mobile-menu-toggle {
   display: none;
@@ -1528,45 +1646,6 @@ body {
 
       <div class="nav-divider"></div>
 
-      {% if user.is_authenticated %}
-      <div class="nav-item">
-        <div class="nav-user" id="navUser">
-          <div class="user-avatar">{{ user.get_full_name|default:user.username|slice:":2"|upper }}</div>
-          <div class="user-info">
-            <div class="user-name">{{ user.get_full_name|default:user.username }}</div>
-            <div class="user-role">Utilisateur</div>
-          </div>
-        </div>
-        <div class="user-dropdown" id="userDropdown">
-          <a href="{% url 'accounts:profile' %}" class="user-dropdown-item">
-            <i class="bi bi-person"></i>
-            <span>Mon profil</span>
-          </a>
-          <a href="{% url 'accounts:settings' %}" class="user-dropdown-item">
-            <i class="bi bi-gear"></i>
-            <span>Paramètres</span>
-          </a>
-          <div class="user-dropdown-divider"></div>
-          <a href="{% url 'accounts:logout' %}" class="user-dropdown-item">
-            <i class="bi bi-box-arrow-right"></i>
-            <span>Déconnexion</span>
-          </a>
-        </div>
-      </div>
-      {% else %}
-      <div class="nav-item">
-        <a href="{% url 'accounts:login' %}" class="nav-link">
-          <i class="bi bi-box-arrow-in-right"></i>
-          <span>Connexion</span>
-        </a>
-      </div>
-      <div class="nav-item">
-        <a href="{% url 'accounts:register' %}" class="nav-link">
-          <i class="bi bi-person-plus"></i>
-          <span>Inscription</span>
-        </a>
-      </div>
-      {% endif %}
     </div>
 
     <button class="mobile-menu-toggle" id="mobileMenuToggle">
@@ -1580,8 +1659,8 @@ body {
 <div class="bg-shape bg-shape-1"></div>
 <div class="bg-shape bg-shape-2"></div>
 <div class="bg-shape bg-shape-3"></div>
-<div class="bg-shape-4"></div>
-<div class="bg-shape-5"></div>
+<div class="bg-shape bg-shape-4"></div>
+<div class="bg-shape bg-shape-5"></div>
 
 <!-- Particle animation -->
 <div class="particles" id="particles"></div>
@@ -1731,4 +1810,202 @@ body {
         <i class="bi bi-calendar-x"></i>
       </div>
       <h2 class="empty-title">Aucun événement trouvé</h2>
-      <p class="empty-text">Il n'y a aucun évén
+      <p class="empty-text">Il n'y a aucun événement correspondant à vos critères de recherche.</p>
+    </div>
+  {% endif %}
+
+  <!-- Pagination -->
+  {% if events.has_other_pages %}
+    <div class="pagination-container">
+      <nav aria-label="Page navigation">
+        <ul class="pagination">
+          {% if events.has_previous %}
+            <li class="page-item">
+              <a class="page-link" href="?page=1{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.statut %}&statut={{ request.GET.statut }}{% endif %}">
+                <i class="bi bi-chevron-double-left"></i>
+              </a>
+            </li>
+            <li class="page-item">
+              <a class="page-link" href="?page={{ events.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.statut %}&statut={{ request.GET.statut }}{% endif %}">
+                <i class="bi bi-chevron-left"></i> Précédent
+              </a>
+            </li>
+          {% endif %}
+          <li class="page-item active">
+            <span class="page-link">Page {{ events.number }} / {{ events.paginator.num_pages }}</span>
+          </li>
+          {% if events.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ events.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.statut %}&statut={{ request.GET.statut }}{% endif %}">
+                Suivant <i class="bi bi-chevron-right"></i>
+              </a>
+            </li>
+            <li class="page-item">
+              <a class="page-link" href="?page={{ events.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if request.GET.statut %}&statut={{ request.GET.statut }}{% endif %}">
+                <i class="bi bi-chevron-double-right"></i>
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Navbar functionality
+  const navbar = document.getElementById('navbar');
+  const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+  const navbarMenu = document.getElementById('navbarMenu');
+  const navUser = document.getElementById('navUser');
+  const userDropdown = document.getElementById('userDropdown');
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const searchInput = document.querySelector('.search-input');
+  const particlesContainer = document.getElementById('particles');
+
+  // Create particles
+  function createParticles() {
+    const particleCount = 50;
+    for (let i = 0; i < particleCount; i++) {
+      const particle = document.createElement('div');
+      particle.classList.add('particle');
+      particle.style.left = Math.random() * 100 + '%';
+      particle.style.animationDelay = Math.random() * 15 + 's';
+      particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+      particlesContainer.appendChild(particle);
+    }
+  }
+  createParticles();
+
+  // Theme toggle functionality
+  themeToggle.addEventListener('click', function() {
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    if (newTheme === 'dark') {
+      themeIcon.classList.remove('bi-moon-fill');
+      themeIcon.classList.add('bi-sun-fill');
+    } else {
+      themeIcon.classList.remove('bi-sun-fill');
+      themeIcon.classList.add('bi-moon-fill');
+    }
+    localStorage.setItem('theme', newTheme);
+    // Add pulse effect
+    this.style.transform = 'rotate(180deg) scale(1.2)';
+    setTimeout(() => {
+      this.style.transform = 'rotate(180deg) scale(1.1)';
+    }, 200);
+  });
+
+  // Load saved theme
+  const savedTheme = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  if (savedTheme === 'dark') {
+    themeIcon.classList.remove('bi-moon-fill');
+    themeIcon.classList.add('bi-sun-fill');
+  }
+
+  // Navbar scroll effect
+  window.addEventListener('scroll', function() {
+    if (window.scrollY > 50) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+  });
+
+  // Mobile menu toggle
+  mobileMenuToggle.addEventListener('click', function() {
+    navbarMenu.classList.toggle('active');
+    const icon = this.querySelector('i');
+    if (navbarMenu.classList.contains('active')) {
+      icon.classList.remove('bi-list');
+      icon.classList.add('bi-x');
+    } else {
+      icon.classList.remove('bi-x');
+      icon.classList.add('bi-list');
+    }
+  });
+
+  // User dropdown toggle
+  if (navUser) {
+    navUser.addEventListener('click', function(e) {
+      e.stopPropagation();
+      userDropdown.classList.toggle('active');
+    });
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', function(event) {
+    if (!navbar.contains(event.target)) {
+      navbarMenu.classList.remove('active');
+      if (userDropdown) {
+        userDropdown.classList.remove('active');
+      }
+      const icon = mobileMenuToggle.querySelector('i');
+      icon.classList.remove('bi-x');
+      icon.classList.add('bi-list');
+    }
+  });
+
+  // Set active nav link based on current URL
+  const currentPath = window.location.pathname;
+  const navLinks = document.querySelectorAll('.nav-link');
+
+  navLinks.forEach(link => {
+    if (link.getAttribute('href') === currentPath) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+    }
+  });
+
+  // Search functionality
+  if (searchInput) {
+    searchInput.addEventListener('input', function() {
+      const searchTerm = this.value.toLowerCase();
+      const eventCards = document.querySelectorAll('.event-card');
+      eventCards.forEach(card => {
+        const title = card.querySelector('.event-title').textContent.toLowerCase();
+        const organizer = card.querySelector('.info-value').textContent.toLowerCase();
+        if (title.includes(searchTerm) || organizer.includes(searchTerm)) {
+          card.style.display = '';
+          card.style.animation = 'fadeInUp 0.6s ease-out';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  }
+
+  // Confirmation action function
+  window.confirmAction = function(url, message) {
+    Swal.fire({
+      title: 'Confirmation',
+      text: message,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Confirmer',
+      cancelButtonText: 'Annuler',
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      reverseButtons: true,
+      focusConfirm: false,
+    }).then((result) => {
+      if (result.isConfirmed) {
+        window.location.href = url;
+      }
+    });
+  }
+
+  // Create particles dynamically when page loads
+  window.addEventListener('load', function() {
+    createParticles();
+  });
+});
+</script>
+{% endblock %}

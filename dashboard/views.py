@@ -283,3 +283,38 @@ def filter_events(request):
         'total_pages': paginator.num_pages,
         'total_events': paginator.count,
     })
+
+
+from django.http import JsonResponse
+from django.db.models import Q
+from evenements.models import Event # Assurez-vous que le modèle est correct
+from django.utils.dateformat import format as date_format
+from django.contrib.auth.decorators import login_required
+
+
+@login_required
+def search_suggestions(request):
+    """
+    API endpoint pour fournir des suggestions de recherche d'événements.
+    """
+    query = request.GET.get('q', '')
+    if len(query) < 2:
+        return JsonResponse({'suggestions': []})
+
+    # Adaptez la requête à votre modèle Evenement
+    events = Evenement.objects.filter(
+        Q(titre__icontains=query) |
+        Q(description__icontains=query) |
+        Q(lieu__icontains=query)
+    ).filter(status='approved')[:5]  # Limiter à 5 suggestions pour la performance
+
+    suggestions = []
+    for event in events:
+        suggestions.append({
+            'id': event.id,
+            'title': event.titre,
+            'date': date_format(event.date, 'd M Y'),
+            'location': event.lieu
+        })
+
+    return JsonResponse({'suggestions': suggestions})

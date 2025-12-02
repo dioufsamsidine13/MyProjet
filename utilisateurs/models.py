@@ -3,9 +3,6 @@
 from django.contrib.auth.models import AbstractUser, UserManager
 from django.db import models
 
-# -----------------------------------------------------
-# 1. LE MANAGER CORRIGÉ
-# -----------------------------------------------------
 class CustomUserManager(UserManager):
     """
     Manager personnalisé pour gérer la création de super-utilisateur.
@@ -15,9 +12,7 @@ class CustomUserManager(UserManager):
         # C'est la ligne de correction critique pour le TypeError
         return super().create_superuser(email, email, password, **extra_fields)
 
-# -----------------------------------------------------
-# 2. LE MODÈLE
-# -----------------------------------------------------
+#
 class CustomUser(AbstractUser):
     """Utilisateur du système : Étudiant ou Admin (enseignant/gestionnaire)"""
 
