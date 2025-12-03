@@ -908,7 +908,6 @@ body {
               <th>Email</th>
               <th>Téléphone</th>
               <th>Date d'inscription</th>
-              <th>Statut</th>
             </tr>
           </thead>
           <tbody id="tableBody">
@@ -926,13 +925,6 @@ body {
                   {% endif %}
                 </td>
                 <td>{{ reg.date_registered|date:"d/m/Y H:i" }}</td>
-                <td>
-                  {% if reg.confirmed %}
-                    <span style="color: var(--success-color);">Confirmé</span>
-                  {% else %}
-                    <span style="color: var(--error-color);">En attente</span>
-                  {% endif %}
-                </td>
               </tr>
             {% endfor %}
           </tbody>

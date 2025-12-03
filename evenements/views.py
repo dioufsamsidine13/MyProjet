@@ -68,7 +68,12 @@ def event_update(request, event_id):
             return redirect('evenements:my_events')
     else:
         form = EventForm(instance=event)
-    return render(request, 'evenements/form/event_form.html', {'form': form, 'title': 'Modifier l’événement'})
+    return render(request, 'evenements/form/event_form.html', {
+        'form': form,
+        'title': 'Modifier l’événement',
+        'event': event  # <-- Correction : passage de l'objet event au contexte
+    })
+
 @login_required
 def confirm_delete(request, event_id):
     """Affiche une page de confirmation pour la suppression d'un événement."""
@@ -94,19 +99,15 @@ def pending_events(request):
     """Affiche la liste des événements en attente de validation."""
     statut = request.GET.get('statut', 'en_attente')
     query = request.GET.get('q', '')
-
     events = Event.objects.select_related('organisateur').order_by('-created_at')
-
     if statut == 'valide':
         events = events.filter(status=Event.STATUS_APPROVED)
     elif statut == 'rejete':
         events = events.filter(status=Event.STATUS_REJECTED)
     else:
         events = events.filter(status=Event.STATUS_PENDING)
-
     if query:
         events = events.filter(Q(titre__icontains=query) | Q(organisateur__username__icontains=query))
-
     paginator = Paginator(events, 10)
     page_number = request.GET.get('page')
     try:
@@ -115,11 +116,9 @@ def pending_events(request):
         page_obj = paginator.page(1)
     except EmptyPage:
         page_obj = paginator.page(paginator.num_pages)
-
     events_en_attente = Event.objects.filter(status=Event.STATUS_PENDING).count()
     events_valides = Event.objects.filter(status=Event.STATUS_APPROVED).count()
     events_rejetes = Event.objects.filter(status=Event.STATUS_REJECTED).count()
-
     return render(request, 'evenements/pending_events.html', {
         'events': page_obj,
         'statut': statut,
@@ -130,11 +129,11 @@ def pending_events(request):
 
 @user_passes_test(is_admin)
 def event_approve(request, event_id):
+    """Permet à un admin de valider un événement."""
     event = get_object_or_404(Event, id=event_id)
     event.status = Event.STATUS_APPROVED
     event.valide = True
     event.save()
-
     # Créer un message pour l'organisateur
     Message.objects.create(
         recipient=event.organisateur,
@@ -147,18 +146,17 @@ def event_approve(request, event_id):
         ),
         is_read=False
     )
-
     messages.success(request, f"L'événement « {event.titre} » a été validé.")
     return redirect('evenements:pending_events')
 
 @user_passes_test(is_admin)
 def event_reject(request, event_id):
+    """Permet à un admin de rejeter un événement."""
     event = get_object_or_404(Event, id=event_id)
     if request.method == 'POST':
         event.status = Event.STATUS_REJECTED
         event.raison_rejet = request.POST.get('raison_rejet', '')
         event.save()
-
         # Créer un message pour l'organisateur
         Message.objects.create(
             recipient=event.organisateur,
@@ -172,7 +170,6 @@ def event_reject(request, event_id):
             ),
             is_read=False
         )
-
         messages.error(request, f"L'événement « {event.titre} » a été rejeté.")
         return redirect('evenements:pending_events')
     return render(request, 'evenements/reject_event.html', {'event': event})
